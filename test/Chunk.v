@@ -8,9 +8,9 @@ Definition parseLastChunk : parser unit :=
   parseCRLF.
 
 Definition parseChunk : parser string :=
-  n <- guard (negb ∘ Nat.eqb O) (N.to_nat <$> parseHex);;
+  n <- guard (negb ∘ N.eqb 0%N) parseHex;;
   parseCRLF;;
-  cs <- manyN n anyToken;;
+  cs <- takeN n;;
   parseCRLF;;
   ret (string_of_list_ascii cs).
 
@@ -28,4 +28,7 @@ Goal parse parseChunkedBody (String "3" $ crlf ++ "123" ++ crlf ++
 Proof. reflexivity. Qed.
 
 Goal parse parseChunkedBody (String "3" $ crlf ++ "12") = inl None.
+Proof. reflexivity. Qed.
+
+Goal parse parseChunkedBody ("ffffffffffff" ++ crlf ++ "12") = inl None.
 Proof. reflexivity. Qed.

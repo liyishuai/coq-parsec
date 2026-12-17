@@ -1,5 +1,6 @@
 From Coq Require Export
      Basics
+     BinNat
      Bool
      DecidableClass
      List
@@ -90,6 +91,22 @@ Section Parser.
   Definition manyN {T} (n : nat) (p : parser T) : parser (list T) :=
     sequence (repeat p n).
 
+  Fixpoint takeN_ (acc : list P) (n : N) (xs : list P)
+    : option (list P * list P) :=
+    if N.eqb n 0%N
+    then Some (rev' acc, xs)
+    else match xs with
+         | [] => None
+         | x :: xs' => takeN_ (x :: acc) (N.pred n) xs'
+         end.
+
+  Definition takeN (n : N) : parser (list P) :=
+    xs <- get;;
+    match takeN_ [] n xs with
+    | None => raise None
+    | Some (taken, rest) => put rest;; ret taken
+    end.
+
   Definition firstExpect {T} (t : P) (pr : parser T) : parser T :=
     (satisfy (fun x => t = x?);; pr).
 
@@ -137,6 +154,8 @@ Arguments maybe        {_ _}.
 Arguments parser       {_}.
 Arguments peek         {_}.
 Arguments satisfy      {_ _}.
+Arguments takeN        {_}.
+Arguments takeN_       {_}.
 Arguments until        {_ _ _}.
 Arguments untilMulti   {_ _ _}.
 
